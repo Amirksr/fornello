@@ -28,6 +28,7 @@ All dishes are in one typed file, `src/lib/menu.ts`: four categories (pizzas, st
 - To change the menu, edit that file only. Tests check that both languages exist (in the right script), ids are unique and prices are whole numbers in steps of 5,000.
 - The page (`MenuPage`) lists every category as a labelled section under a sticky category bar, so the whole menu can be read, printed and indexed without JavaScript. Page copy is in the dictionary (`menu`).
 - The current prices are estimates for a wood-fired Italian restaurant in Tehran in autumn 2026; replace them with the real ones.
+- **Photos**: put `public/menu/<id>.jpg` (or .webp/.avif/.png) next to the item's `id` and it is picked up automatically at build time (`getMenuImages`), no code change. The pizzas ship with temporary photos cut from the collection video and the hero photo (about 640x640); replace them, and add the starters, desserts and drinks, with real photos. Square, 1:1, 800 to 1200 px, dark or neutral background.
 - Pizza names are shared by `id` (`margherita`, `marinara`, `diavola`, `quattro-formaggi`, `capricciosa`, `fornello`), so other parts of the site can reuse them.
 
 ## Videos (scroll-scrubbed) and photos
