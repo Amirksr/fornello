@@ -282,3 +282,66 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); -
   mask-image: linear-gradient(to bottom, transparent, #000 22%, #000 80%, transparent), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
 }
 @media (max-width: 767px) { .scrub-band { width: max(620px, 100vw); } }
+
+/* Cart: header button and badge, thumbnails and the order panel (a native dialog: side sheet on wide screens, bottom sheet on phones). */
+.cart-button {
+  position: relative; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--fg); transition: color 0.2s, border-color 0.2s;
+}
+.cart-button:hover { color: var(--accent); border-color: var(--accent); }
+.cart-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cart-badge {
+  position: absolute; inset-block-start: -0.35rem; inset-inline-end: -0.35rem; min-width: 1.15rem; height: 1.15rem; padding: 0 0.3rem;
+  border-radius: 999px; background: var(--accent); color: var(--bg); font-size: 0.7rem; font-weight: 700; line-height: 1.15rem; text-align: center;
+  animation: badge-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes badge-pop { from { transform: scale(0.4); } to { transform: scale(1); } }
+
+.item-thumb { flex: none; border-radius: 0.9rem; object-fit: cover; background: var(--surface); }
+.item-glyph {
+  display: grid; place-items: center; color: var(--accent); border: 1px solid var(--line);
+  background: radial-gradient(circle at 30% 20%, color-mix(in oklab, var(--ember) 24%, transparent), transparent 70%), var(--surface);
+}
+
+.cart-step {
+  display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex: none; border-radius: 999px; border: 1px solid var(--line);
+  color: var(--fg); transition: color 0.2s, border-color 0.2s, opacity 0.2s;
+}
+.cart-step:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
+.cart-step:disabled { opacity: 0.35; }
+.cart-step:focus-visible, .cart-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cart-step-quiet { border-color: transparent; color: var(--muted); }
+.cart-link { min-height: 2.75rem; padding: 0 0.5rem; color: var(--muted); font-size: 0.875rem; text-decoration: underline; text-underline-offset: 0.2em; }
+.cart-link:hover { color: var(--accent); }
+
+.cart-drawer {
+  margin: 0; padding: 0; border: 0; max-width: none; max-height: none; overflow: hidden; color: var(--fg); background: var(--surface);
+  inset-block: 0; inset-inline: auto 0; width: min(27rem, 100vw); height: 100dvh; box-shadow: -1rem 0 3rem rgb(0 0 0 / 0.45);
+  transform: translateX(100%); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.cart-drawer:dir(rtl) { transform: translateX(-100%); box-shadow: 1rem 0 3rem rgb(0 0 0 / 0.45); }
+.cart-drawer[open] { display: flex; flex-direction: column; transform: none; }
+@starting-style {
+  .cart-drawer[open] { transform: translateX(100%); }
+  .cart-drawer[open]:dir(rtl) { transform: translateX(-100%); }
+}
+.cart-drawer::backdrop { background: rgb(8 6 5 / 0.6); backdrop-filter: blur(3px); }
+html:has(.cart-drawer[open]) { overflow: hidden; }
+.cart-grab { display: none; }
+.cart-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 1.25rem; list-style: none; }
+.cart-foot {
+  display: grid; gap: 0.75rem; padding: 1rem 1.25rem calc(1rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
+  background: color-mix(in oklab, var(--bg) 45%, var(--surface));
+}
+@media (max-width: 767px) {
+  .cart-drawer, .cart-drawer:dir(rtl) {
+    inset: auto 0 0 0; width: 100%; height: auto; max-height: min(88dvh, 46rem); border-radius: 1.25rem 1.25rem 0 0;
+    box-shadow: 0 -1rem 3rem rgb(0 0 0 / 0.45); transform: translateY(100%);
+  }
+  .cart-drawer[open], .cart-drawer[open]:dir(rtl) { transform: none; }
+  .cart-grab { display: block; width: 2.5rem; height: 0.25rem; margin: 0.6rem auto 0; border-radius: 999px; background: var(--line); }
+}
+@starting-style {
+  @media (max-width: 767px) { .cart-drawer[open], .cart-drawer[open]:dir(rtl) { transform: translateY(100%); } }
+}
+@media (prefers-reduced-motion: reduce) { .cart-drawer { transition: none; } .cart-badge { animation: none; } }

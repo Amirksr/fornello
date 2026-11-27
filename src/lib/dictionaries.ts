@@ -29,6 +29,25 @@ export type Dictionary = {
     categories: Record<MenuCategoryId, string>;
     tags: Record<MenuTag, string>;
   };
+  cart: {
+    title: string;
+    open: string;
+    close: string;
+    empty: string;
+    emptyHint: string;
+    clear: string;
+    keepBrowsing: string;
+    total: string;
+    currency: string;
+    count: { one: string; other: string };
+    add: string;
+    increase: string;
+    decrease: string;
+    remove: string;
+    added: string;
+    removed: string;
+    maxReached: string;
+  };
   footer: {
     about: string;
     columns: { title: string; links: { label: string; href: string }[] }[];
@@ -87,6 +106,25 @@ const en: Dictionary = {
     currency: "Toman",
     categories: { pizzas: "Pizzas", starters: "Starters", desserts: "Desserts", drinks: "Drinks" },
     tags: { vegetarian: "Vegetarian", spicy: "Spicy" },
+  },
+  cart: {
+    title: "Your order",
+    open: "Open your order",
+    close: "Close",
+    empty: "Your order is empty.",
+    emptyHint: "Add dishes from the menu and they will appear here.",
+    clear: "Clear order",
+    keepBrowsing: "Keep browsing",
+    total: "Total",
+    currency: "Toman",
+    count: { one: "{count} item", other: "{count} items" },
+    add: "Add {name} to your order",
+    increase: "One more {name}",
+    decrease: "One less {name}",
+    remove: "Remove {name}",
+    added: "{name} added. {count} in your order.",
+    removed: "{name} removed.",
+    maxReached: "You can order up to {max} of one dish.",
   },
   footer: {
     about: "Wood-fired pizza made from simple ingredients, baked fresh to order.",
@@ -148,6 +186,25 @@ const fa: Dictionary = {
     currency: "تومان",
     categories: { pizzas: "پیتزاها", starters: "پیش‌غذاها", desserts: "دسرها", drinks: "نوشیدنی‌ها" },
     tags: { vegetarian: "گیاهی", spicy: "تند" },
+  },
+  cart: {
+    title: "سفارش شما",
+    open: "باز کردن سفارش",
+    close: "بستن",
+    empty: "سفارش شما خالی است.",
+    emptyHint: "غذاها را از منو اضافه کنید تا اینجا نمایش داده شوند.",
+    clear: "پاک کردن سفارش",
+    keepBrowsing: "ادامهٔ مرور منو",
+    total: "جمع کل",
+    currency: "تومان",
+    count: { one: "{count} مورد", other: "{count} مورد" },
+    add: "افزودن {name} به سفارش",
+    increase: "یکی بیشتر {name}",
+    decrease: "یکی کمتر {name}",
+    remove: "حذف {name}",
+    added: "{name} اضافه شد. {count} مورد در سفارش شماست.",
+    removed: "{name} حذف شد.",
+    maxReached: "از هر غذا حداکثر {max} عدد می‌توانید سفارش دهید.",
   },
   footer: {
     about: "پیتزای هیزمی از مواد ساده که تازه و سفارشی پخته می‌شود.",

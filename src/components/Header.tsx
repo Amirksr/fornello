@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import type { Dictionary } from "@/lib/dictionaries";
 import { otherLocale, type Locale } from "@/lib/i18n";
+import { CartButton } from "./CartButton";
 import { ThemeToggle } from "./ThemeToggle";
 
 /** Plain anchor for same-page hashes, client-side Link for paths (hashes on other pages lead back to the landing page). */
@@ -58,6 +59,7 @@ export function Header({ locale, t, path = "" }: { locale: Locale; t: Dictionary
             {t.controls.language}
           </Link>
           <ThemeToggle label={t.controls.theme} />
+          <CartButton label={t.cart.open} locale={locale} />
         </div>
       </div>
     </header>
