@@ -345,3 +345,17 @@ html:has(.cart-drawer[open]) { overflow: hidden; }
   @media (max-width: 767px) { .cart-drawer[open], .cart-drawer[open]:dir(rtl) { transform: translateY(100%); } }
 }
 @media (prefers-reduced-motion: reduce) { .cart-drawer { transition: none; } .cart-badge { animation: none; } }
+
+/* Menu rows: the add control. A round "+" grows into "-  2  +"; the "+" stays in place. */
+.cart-add { display: flex; flex: none; align-items: center; gap: 0.25rem; padding: 0.15rem; border: 1px solid transparent; border-radius: 999px; transition: border-color 0.25s, background-color 0.25s; }
+.cart-add[data-active="true"] { border-color: var(--line); background: color-mix(in oklab, var(--bg) 55%, transparent); }
+.cart-qty { min-width: 1.5rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cart-plus {
+  display: grid; place-items: center; width: 2.5rem; height: 2.5rem; flex: none; border-radius: 999px; background: var(--accent); color: var(--bg);
+  transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.2s;
+}
+.cart-plus:hover:not(:disabled) { transform: scale(1.08); }
+.cart-plus:active:not(:disabled) { transform: scale(0.94); }
+.cart-plus:disabled { opacity: 0.4; }
+.cart-plus:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .cart-plus { transition: none; } }
