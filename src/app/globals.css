@@ -359,3 +359,7 @@ html:has(.cart-drawer[open]) { overflow: hidden; }
 .cart-plus:disabled { opacity: 0.4; }
 .cart-plus:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .cart-plus { transition: none; } }
+
+/* Order actions in the cart footer. */
+.order-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+.order-actions > * { justify-content: center; min-height: 2.75rem; text-align: center; }

@@ -6,6 +6,7 @@ import { formatMessage } from "@/lib/format";
 import { formatPrice } from "@/lib/menu";
 import { useCart } from "./CartProvider";
 import { ItemThumb } from "./ItemThumb";
+import { OrderActions } from "./OrderActions";
 
 /** Counts up (or down) to a new value; jumps straight there for reduced motion. */
 function useCountUp(target: number) {
@@ -133,6 +134,7 @@ export function CartDrawer() {
             </span>
           </div>
         )}
+        <OrderActions />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button type="button" className="btn-outline" onClick={() => setOpen(false)}>
             {copy.keepBrowsing}

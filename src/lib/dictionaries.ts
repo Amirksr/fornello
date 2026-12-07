@@ -47,6 +47,17 @@ export type Dictionary = {
     added: string;
     removed: string;
     maxReached: string;
+    order: {
+      title: string;
+      send: string;
+      copy: string;
+      copied: string;
+      share: string;
+      whatsapp: string;
+      telegram: string;
+      call: string;
+      note: string;
+    };
   };
   footer: {
     about: string;
@@ -125,6 +136,17 @@ const en: Dictionary = {
     added: "{name} added. {count} in your order.",
     removed: "{name} removed.",
     maxReached: "You can order up to {max} of one dish.",
+    order: {
+      title: "Fornello order",
+      send: "Send your order",
+      copy: "Copy order",
+      copied: "Copied",
+      share: "Share",
+      whatsapp: "WhatsApp",
+      telegram: "Telegram",
+      call: "Call to order",
+      note: "This sends your order as a message and the restaurant confirms it. There is no online payment yet.",
+    },
   },
   footer: {
     about: "Wood-fired pizza made from simple ingredients, baked fresh to order.",
@@ -205,6 +227,17 @@ const fa: Dictionary = {
     added: "{name} اضافه شد. {count} مورد در سفارش شماست.",
     removed: "{name} حذف شد.",
     maxReached: "از هر غذا حداکثر {max} عدد می‌توانید سفارش دهید.",
+    order: {
+      title: "سفارش فورنلو",
+      send: "ارسال سفارش",
+      copy: "کپی سفارش",
+      copied: "کپی شد",
+      share: "اشتراک‌گذاری",
+      whatsapp: "واتساپ",
+      telegram: "تلگرام",
+      call: "تماس برای سفارش",
+      note: "سفارش شما به‌صورت پیام ارسال می‌شود و رستوران آن را تأیید می‌کند. هنوز پرداخت آنلاین وجود ندارد.",
+    },
   },
   footer: {
     about: "پیتزای هیزمی از مواد ساده که تازه و سفارشی پخته می‌شود.",
