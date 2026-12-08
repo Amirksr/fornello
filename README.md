@@ -31,6 +31,17 @@ All dishes are in one typed file, `src/lib/menu.ts`: four categories (pizzas, st
 - **Photos**: put `public/menu/<id>.jpg` (or .webp/.avif/.png) next to the item's `id` and it is picked up automatically at build time (`getMenuImages`), no code change. The pizzas ship with temporary photos cut from the collection video and the hero photo (about 640x640); replace them, and add the starters, desserts and drinks, with real photos. Square, 1:1, 800 to 1200 px, dark or neutral background.
 - Pizza names are shared by `id` (`margherita`, `marinara`, `diavola`, `quattro-formaggi`, `capricciosa`, `fornello`), so other parts of the site can reuse them.
 
+## Cart and orders
+Every menu row has an add control; the header bag opens the order panel (a native `<dialog>`: a side sheet on wide screens on the
+reading-end side, so it mirrors in Persian, and a bottom sheet on phones). Both languages, dark and light, keyboard and screen reader
+friendly (the focus stays on the "+" button, changes are announced, everything honours reduced motion).
+- **State**: `src/lib/cart.ts` (pure reducer, tests). The cart stores only item ids and quantities (at most 20 per dish), so names and
+  prices always come from `lib/menu.ts`. It is saved in `localStorage` (`fornello-cart-v1`), cleaned when read and shared between tabs.
+- **Photos**: the panel and the add animation use `public/menu/<id>.<ext>` when it exists, otherwise a category icon.
+- **Sending an order**: there is no backend and no online payment. The panel builds the order text in the page's language and lets
+  people copy it, share it (where the browser supports it) or open WhatsApp or Telegram. Set the restaurant's number in
+  `src/lib/site.ts` to get a "Call to order" button and a direct WhatsApp chat. A real checkout needs a backend and a payment gateway.
+
 ## Videos (scroll-scrubbed) and photos
 
 All seven scenes (hero, signature, layers, oven, collection, craft, reserve) play a muted video **as you scroll**: scrolling forward plays the clip forward, scrolling back rewinds it. The video stays paused; the scroll position sets the frame.

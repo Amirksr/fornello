@@ -34,6 +34,7 @@ Rules:
 
 Dishes and prices live in `src/lib/menu.ts` (Toman, both languages). Keep an item's `id` stable: other parts of the
 site connect to it. A menu change is its own `feat(menu)` or `fix(menu)` commit; page copy is in the dictionary.
+The cart picks new items up by `id` and prices from the same file, so nothing else changes; saved carts follow price changes and drop items that no longer exist.
 
 ## Scroll videos
 
