@@ -6,7 +6,7 @@ import { AddToCart } from "./AddToCart";
 /** One dish: name, dotted leader, price, description and tags, with the add-to-order control. */
 export function MenuEntry({ item, locale, t }: { item: MenuItem; locale: Locale; t: Dictionary }) {
   return (
-    <li className="flex items-start gap-4">
+    <li data-dish={item.id} className="flex items-start gap-4">
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-3">
           <h3 className="font-display text-2xl font-semibold text-fg md:text-[1.7rem]">{item.name[locale]}</h3>
