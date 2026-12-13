@@ -31,6 +31,13 @@ All dishes are in one typed file, `src/lib/menu.ts`: four categories (pizzas, st
 - **Photos**: put `public/menu/<id>.<ext>` (avif, webp, jpg or png) next to the item's `id` and it is picked up automatically at build time (`getMenuImages`), no code change. A test checks that every file is named after a real id, is under 150 KB and that every dish has a photo. The photos are AI-generated (800x800 WebP); for a real restaurant replace them with photos of the real dishes. Square, 1:1, 800 to 1200 px.
 - Pizza names are shared by `id` (`margherita`, `marinara`, `diavola`, `quattro-formaggi`, `capricciosa`, `fornello`), so other parts of the site can reuse them.
 
+### Hover preview on the menu
+On a device with a mouse or pen, hovering a dish makes its photo float above the pointer (`DishPreview`): it pops in, bobs over a
+soft shadow, follows the pointer with a little lag and leans in the direction it moves, while the other rows dim so the hovered one
+stands out. It goes below the pointer near the top of the window, also shows for keyboard focus, is dismissed with Esc, drops the
+motion for reduced motion and does nothing on touch screens. Rows opt in with `data-dish="<id>"` (`MenuEntry` sets it) and the photo
+is the same `public/menu/<id>` file the cart uses; the placement maths is in `src/lib/float.ts`.
+
 ## Cart and orders
 Every menu row has an add control; the header bag opens the order panel (a native `<dialog>`: a side sheet on wide screens on the
 reading-end side, so it mirrors in Persian, and a bottom sheet on phones). Both languages, dark and light, keyboard and screen reader
