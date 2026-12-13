@@ -1,6 +1,7 @@
 import { getDictionary } from "@/lib/dictionaries";
 import { getDirection, type Locale } from "@/lib/i18n";
 import { menu, menuCategoryIds } from "@/lib/menu";
+import { getMenuCutouts } from "@/lib/menu-images";
 import { DishPreview } from "./DishPreview";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
@@ -33,7 +34,7 @@ export function MenuPage({ locale }: { locale: Locale }) {
           ))}
         </div>
       </main>
-      <DishPreview />
+      <DishPreview cutouts={getMenuCutouts()} />
       <Footer locale={locale} t={t} />
     </div>
   );

@@ -32,11 +32,22 @@ All dishes are in one typed file, `src/lib/menu.ts`: four categories (pizzas, st
 - Pizza names are shared by `id` (`margherita`, `marinara`, `diavola`, `quattro-formaggi`, `capricciosa`, `fornello`), so other parts of the site can reuse them.
 
 ### Hover preview on the menu
-On a device with a mouse or pen, hovering a dish makes its photo float above the pointer (`DishPreview`): it pops in, bobs over a
-soft shadow, follows the pointer with a little lag and leans in the direction it moves, while the other rows dim so the hovered one
-stands out. It goes below the pointer near the top of the window, also shows for keyboard focus, is dismissed with Esc, drops the
-motion for reduced motion and does nothing on touch screens. Rows opt in with `data-dish="<id>"` (`MenuEntry` sets it) and the photo
-is the same `public/menu/<id>` file the cart uses; the placement maths is in `src/lib/float.ts`.
+On a device with a mouse or pen, hovering a dish makes the dish itself, cut out of its photo without any frame, float above the
+pointer (`DishPreview`): it pops in and rides a gentle wave up and down over a soft shadow, while the other rows dim so the hovered one
+stands out. The dishes photographed from above (the pizzas, bruschetta, arancini, caprese, garlic bread and the calzone) lie flat, tipped towards the
+viewer, and spin on their own axis like a turntable (`Turntable`; stacked copies give them thickness, more for tall dishes:
+`layerGap`). The three glasses, the tiramisu, the panna cotta and the espresso cup (`motionFor` in `src/lib/float.ts`) were photographed from
+the side and only bob (`Float`): turning a side view would show the picture upside down. It goes below the pointer near the top of the window, also shows for
+keyboard focus, is dismissed with Esc, drops the motion for reduced motion and does nothing on touch screens. Rows opt in with
+`data-dish="<id>"` (`MenuEntry` sets it).
+
+The cutouts are `public/menu/cutout/<id>.webp` (transparent WebP, at most 640 px, read at build time with their size by
+`getMenuCutouts`). They are made from the dish photos with `python scripts/make-cutouts.py [ids]` (needs `pip install rembg onnxruntime
+pillow numpy opencv-python-headless`; look at the results on a dark and a light background). Everything that turns is put on a square
+canvas, centred, and stretched back vertically by a per-dish factor in the script, because the photos are taken at an angle (the pizzas
+are straightened into circles instead); the dishes that only bob keep their own proportions (`UPRIGHT` in the script and in
+`float.ts`). A dish turns best from a photo taken straight from above: replace a side-view photo with one from above, move the dish
+out of `UPRIGHT` and it will spin. Run the script again whenever a photo is replaced.
 
 ## Cart and orders
 Every menu row has an add control; the header bag opens the order panel (a native `<dialog>`: a side sheet on wide screens on the
