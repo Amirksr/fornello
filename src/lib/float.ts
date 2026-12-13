@@ -1,9 +1,29 @@
+import { menu } from "./menu";
+
+/** A dish cut out of its photo (transparent WebP) with its pixel size, so the preview can keep its proportions. */
+export type Cutout = { src: string; w: number; h: number };
+
+/** How a dish moves: the pizzas lie flat and spin like a turntable; every other dish only bobs up and down. */
+export type DishMotion = "turntable" | "float";
+
+const PIZZAS = new Set(menu.pizzas.map((pizza) => pizza.id));
+
+export function motionFor(id: string): DishMotion {
+  return PIZZAS.has(id) ? "turntable" : "float";
+}
+
+/** The largest size with the same proportions that fits in a `max` x `max` box. */
+export function fitInside(w: number, h: number, max: number) {
+  const scale = Math.min(max / w, max / h);
+  return { w: Math.round(w * scale), h: Math.round(h * scale) };
+}
+
 export type Placement = { x: number; y: number; side: "above" | "below" };
 
 /**
- * Where the floating dish photo goes for a pointer at `cursor`: centred on it and floating above it with a gap, so the
+ * Where the floating dish goes for a pointer at `cursor`: centred on it and floating above it with a gap, so the
  * row under the pointer stays fully readable; below the pointer when there is no room above. Always kept inside the
- * viewport. Returns the top-left corner of the card.
+ * viewport. Returns the top-left corner of the box.
  */
 export function placeCard(cursor: { x: number; y: number }, viewport: { w: number; h: number }, size: number, gap = 44, margin = 12): Placement {
   const fitsAbove = cursor.y - gap - size >= margin;
@@ -16,13 +36,3 @@ export function placeCard(cursor: { x: number; y: number }, viewport: { w: numbe
 
 /** One step of exponential smoothing from `current` towards `target` (factor 0 stays, 1 jumps). */
 export const smooth = (current: number, target: number, factor: number) => current + (target - current) * factor;
-
-const clamp = (value: number, max: number) => {
-  const result = Math.max(-max, Math.min(max, value));
-  return Object.is(result, -0) ? 0 : result;
-};
-
-/** A little 3D lean in the direction the card is still travelling (velocity in px per frame), in degrees. */
-export function tiltFrom(vx: number, vy: number, max = 10) {
-  return { rotateZ: clamp(vx * 0.35, max), rotateY: clamp(vx * 0.3, max), rotateX: clamp(-vy * 0.3, max) };
-}

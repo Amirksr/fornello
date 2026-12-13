@@ -1,4 +1,5 @@
-import { placeCard, smooth, tiltFrom } from "@/lib/float";
+import { fitInside, motionFor, placeCard, smooth } from "@/lib/float";
+import { menu, menuCategoryIds } from "@/lib/menu";
 
 const viewport = { w: 1000, h: 700 };
 
@@ -44,22 +45,30 @@ describe("smooth", () => {
   });
 });
 
-describe("tiltFrom", () => {
-  it("is flat when nothing moves (and never -0)", () => {
-    expect(tiltFrom(0, 0)).toEqual({ rotateZ: 0, rotateY: 0, rotateX: 0 });
+describe("fitInside", () => {
+  it("keeps the proportions and fits the long side", () => {
+    expect(fitInside(640, 500, 224)).toEqual({ w: 224, h: 175 });
+    expect(fitInside(375, 640, 224)).toEqual({ w: 131, h: 224 });
+    expect(fitInside(640, 640, 224)).toEqual({ w: 224, h: 224 });
   });
 
-  it("leans in the direction of travel", () => {
-    const right = tiltFrom(20, 0);
-    expect(right.rotateZ).toBeGreaterThan(0);
-    expect(right.rotateY).toBeGreaterThan(0);
-    expect(tiltFrom(-20, 0).rotateZ).toBeLessThan(0);
-    expect(tiltFrom(0, 20).rotateX).toBeLessThan(0); // moving down tips the top towards the viewer
-    expect(tiltFrom(0, -20).rotateX).toBeGreaterThan(0);
+  it("also scales small images up to the box", () => {
+    expect(fitInside(100, 50, 200)).toEqual({ w: 200, h: 100 });
+  });
+});
+
+describe("motionFor", () => {
+  it("lets every pizza spin like a turntable", () => {
+    for (const item of menu.pizzas) expect(motionFor(item.id)).toBe("turntable");
   });
 
-  it("is limited", () => {
-    expect(tiltFrom(1000, -1000)).toEqual({ rotateZ: 10, rotateY: 10, rotateX: 10 });
-    expect(tiltFrom(-1000, 1000, 6)).toEqual({ rotateZ: -6, rotateY: -6, rotateX: -6 });
+  it("only lets the pizzas turn: every other dish just bobs", () => {
+    const others = menuCategoryIds.filter((category) => category !== "pizzas").flatMap((category) => menu[category].map((item) => item.id));
+    expect(others).toHaveLength(11);
+    for (const id of others) expect({ id, motion: motionFor(id) }).toEqual({ id, motion: "float" });
+  });
+
+  it("names the dishes that were asked to stand still", () => {
+    for (const id of ["nutella-calzone", "garlic-bread", "bruschetta", "arancini", "tiramisu", "caprese", "panna-cotta", "espresso"]) expect(motionFor(id)).toBe("float");
   });
 });
