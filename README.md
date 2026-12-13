@@ -32,11 +32,18 @@ All dishes are in one typed file, `src/lib/menu.ts`: four categories (pizzas, st
 - Pizza names are shared by `id` (`margherita`, `marinara`, `diavola`, `quattro-formaggi`, `capricciosa`, `fornello`), so other parts of the site can reuse them.
 
 ### Hover preview on the menu
-On a device with a mouse or pen, hovering a dish makes its photo float above the pointer (`DishPreview`): it pops in, bobs over a
-soft shadow, follows the pointer with a little lag and leans in the direction it moves, while the other rows dim so the hovered one
-stands out. It goes below the pointer near the top of the window, also shows for keyboard focus, is dismissed with Esc, drops the
-motion for reduced motion and does nothing on touch screens. Rows opt in with `data-dish="<id>"` (`MenuEntry` sets it) and the photo
-is the same `public/menu/<id>` file the cart uses; the placement maths is in `src/lib/float.ts`.
+On a device with a mouse or pen, hovering a dish makes the dish itself, cut out of its photo without any frame, float above the
+pointer (`DishPreview`): it pops in, rides a gentle wave over a soft shadow and turns in 3D, while the other rows dim so the hovered
+one stands out. The motion depends on the dish (`motionFor` in `src/lib/float.ts`): pizzas lie flat and spin like a turntable (a stack
+of layers gives the crust thickness), the three glasses are wrapped round a cylinder that turns about its vertical axis (the photo on
+the front half, its mirror image on the back, slow in front and quick past the sides) and plated dishes and the espresso cup turn left
+and right like a hologram, because one photo cannot show their other sides. It goes below the pointer near the top of the window, also
+shows for keyboard focus, is dismissed with Esc, drops the motion for reduced motion and does nothing on touch screens. Rows opt in
+with `data-dish="<id>"` (`MenuEntry` sets it).
+
+The cutouts are `public/menu/cutout/<id>.webp` (transparent WebP, at most 640 px, read at build time with their size by
+`getMenuCutouts`). They are made from the dish photos with `python scripts/make-cutouts.py [ids]` (needs `pip install rembg onnxruntime
+pillow numpy opencv-python-headless`; look at the results on a dark and a light background). Run it again whenever a photo is replaced.
 
 ## Cart and orders
 Every menu row has an add control; the header bag opens the order panel (a native `<dialog>`: a side sheet on wide screens on the
