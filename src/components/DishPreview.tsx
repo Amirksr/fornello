@@ -1,11 +1,12 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { prefersReducedMotion } from "@/hooks";
-import { placeCard, smooth, tiltFrom } from "@/lib/float";
-import { thumbUrl } from "@/lib/fly";
-import { useCart } from "./CartProvider";
+import { fitInside, motionFor, placeCard, smooth, type Cutout } from "@/lib/float";
 
-export const PREVIEW_SIZE = 232;
+export const BOX = 240;
+const FIT = 224;
+const LAYERS = 7;
+const LAYER_GAP = 1.5; // px between the stacked copies that give a pizza its thickness
 const HIDE_DELAY = 80;
 
 const keyboardFocus = (element: Element) => {
@@ -16,25 +17,53 @@ const keyboardFocus = (element: Element) => {
   }
 };
 
+/** A pizza lies flat, tipped towards the viewer, and spins on its own axis like a turntable; stacked copies give it thickness. */
+function Turntable({ cutout }: { cutout: Cutout }) {
+  const { w } = fitInside(cutout.w, cutout.h, FIT);
+  return (
+    <div className="d3-seat" style={{ "--drop": `${Math.round(w * 0.22)}px` } as CSSProperties}>
+      <div className="d3-wave" style={{ width: w, height: w }}>
+        <div className="d3-plane">
+          <div className="d3-spin">
+            {Array.from({ length: LAYERS }, (_, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={i} src={cutout.src} alt="" draggable={false} className={i === 0 ? "d3-top" : "d3-under"} style={{ transform: `translateZ(${-i * LAYER_GAP}px)` }} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Everything but a pizza only rides the wave up and down: a photo taken at an angle cannot turn without showing the picture upside down. */
+function Float({ cutout }: { cutout: Cutout }) {
+  const { w, h } = fitInside(cutout.w, cutout.h, FIT);
+  return (
+    <div className="d3-bob" style={{ width: w, height: h }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={cutout.src} alt="" draggable={false} />
+    </div>
+  );
+}
+
 /**
- * The photo of the dish under the pointer floats next to it, above the menu: it pops in, bobs gently over a soft
- * shadow that makes it look lifted, follows the pointer with a little lag and leans in the direction it travels.
- * Mouse and pen only (nothing changes on touch screens); also shown for keyboard focus, hidden with Esc, and the
- * motion is dropped for reduced motion. Purely decorative: the dish's name, description and price are on the row.
- * Rows opt in with data-dish="<item id>"; the photo comes from the same folder convention as the cart.
+ * The dish under the pointer, cut out of its photo, floats above the pointer without any frame: it pops in, rides a gentle
+ * wave over a soft shadow; the pizzas spin like a turntable, every other dish only bobs. It follows the pointer
+ * with a little lag, goes below it near the top of the window and dims the other rows. Mouse and pen only
+ * (nothing changes on touch screens); also shown for keyboard focus, hidden with Esc, and the motion is dropped for reduced
+ * motion. Purely decorative: the name, description and price are on the row. Rows opt in with data-dish="<item id>".
  */
-export function DishPreview() {
-  const { images } = useCart();
+export function DishPreview({ cutouts }: { cutouts: Record<string, Cutout> }) {
   const [enabled, setEnabled] = useState(false);
   const [id, setId] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
   const outer = useRef<HTMLDivElement>(null);
-  const tilt = useRef<HTMLDivElement>(null);
-  const imagesRef = useRef(images);
+  const cutoutsRef = useRef(cutouts);
 
   useEffect(() => {
-    imagesRef.current = images;
-  }, [images]);
+    cutoutsRef.current = cutouts;
+  }, [cutouts]);
 
   useEffect(() => {
     setEnabled(typeof window.matchMedia === "function" && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
@@ -51,24 +80,18 @@ export function DishPreview() {
     let hideTimer = 0;
     let preloaded = false;
 
-    const apply = (vx: number, vy: number) => {
+    const apply = () => {
       if (outer.current) outer.current.style.transform = `translate3d(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px, 0)`;
-      if (tilt.current) {
-        const t = reduced ? { rotateX: 0, rotateY: 0, rotateZ: 0 } : tiltFrom(vx, vy);
-        tilt.current.style.transform = `perspective(700px) rotateX(${t.rotateX.toFixed(1)}deg) rotateY(${t.rotateY.toFixed(1)}deg) rotateZ(${t.rotateZ.toFixed(1)}deg)`;
-      }
     };
     const frame = () => {
-      const vx = target.x - pos.x;
-      const vy = target.y - pos.y;
       pos.x = reduced ? target.x : smooth(pos.x, target.x, 0.2);
       pos.y = reduced ? target.y : smooth(pos.y, target.y, 0.2);
-      const settled = Math.abs(vx) + Math.abs(vy) < 0.15;
+      const settled = Math.abs(target.x - pos.x) + Math.abs(target.y - pos.y) < 0.15;
       if (settled) {
         pos.x = target.x;
         pos.y = target.y;
       }
-      apply(settled ? 0 : vx, settled ? 0 : vy);
+      apply();
       raf = settled || reduced ? 0 : requestAnimationFrame(frame);
     };
     const ensureLoop = () => {
@@ -77,14 +100,14 @@ export function DishPreview() {
 
     const show = (dish: string, x: number, y: number) => {
       clearTimeout(hideTimer);
-      const place = placeCard({ x, y }, { w: window.innerWidth, h: window.innerHeight }, PREVIEW_SIZE);
+      const place = placeCard({ x, y }, { w: window.innerWidth, h: window.innerHeight }, BOX);
       target.x = place.x;
       target.y = place.y;
       if (!shown) {
         shown = true;
         pos.x = place.x;
         pos.y = place.y;
-        apply(0, 0);
+        apply();
       }
       setId(dish);
       setVisible(true);
@@ -99,7 +122,7 @@ export function DishPreview() {
     };
     const dishOf = (element: Element | null) => {
       const dish = (element?.closest?.("[data-dish]") as HTMLElement | null)?.dataset.dish;
-      return dish && imagesRef.current[dish] ? dish : null;
+      return dish && cutoutsRef.current[dish] ? dish : null;
     };
 
     const onMove = (event: PointerEvent) => {
@@ -108,7 +131,7 @@ export function DishPreview() {
       last.y = event.clientY;
       if (!preloaded) {
         preloaded = true;
-        for (const src of Object.values(imagesRef.current)) new Image().src = thumbUrl(src, 640);
+        for (const cutout of Object.values(cutoutsRef.current)) new Image().src = cutout.src;
       }
       const dish = dishOf(event.target as Element);
       if (dish) show(dish, event.clientX, event.clientY);
@@ -157,19 +180,19 @@ export function DishPreview() {
   }, [enabled]);
 
   if (!enabled) return null;
-  const src = id ? images[id] : undefined;
+  const cutout = id ? cutouts[id] : undefined;
+  const motion = id ? motionFor(id) : "turntable";
   return (
-    <div ref={outer} className="dish-float" data-show={visible && src ? "true" : "false"} aria-hidden="true">
-      <div ref={tilt} className="dish-float-tilt">
-        {src && (
-          <div key={id} className="dish-float-card">
-            {/* decorative and already optimised (the same thumbnail URL next/image would build) */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={thumbUrl(src, 640)} alt="" width={PREVIEW_SIZE} height={PREVIEW_SIZE} draggable={false} />
+    <div ref={outer} className="dish-float" data-show={visible && cutout ? "true" : "false"} data-motion={motion} aria-hidden="true">
+      {cutout && (
+        <div key={id} className="dish-float-card">
+          <div className="d3">
+            {motion === "turntable" && <Turntable cutout={cutout} />}
+            {motion === "float" && <Float cutout={cutout} />}
           </div>
-        )}
-        <div className="dish-float-shadow" />
-      </div>
+          <div className="dish-float-shadow" />
+        </div>
+      )}
     </div>
   );
 }
